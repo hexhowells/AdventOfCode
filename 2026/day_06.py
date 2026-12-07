@@ -19,30 +19,23 @@ def part1(x):
 			grid[n].add(nums[0])
 
 	edge_dist = {}
+	q = deque([])
 
-	for k in grid.keys():
-		seen = set()
-		q = deque([(k, 0)])
-		b = 100000
-		
-		while q:
-			l, steps = q.popleft()
-			seen.add(l)
-			if steps > b:
-				continue
+	edges = [(edge, n) for edge, n in grid.items() if len(n) < 4]
 
-			if len(grid[l]) < 4:
-				b = min(b, steps)
-				break
-			else:
-				for neighbour in grid[l]:
-					if neighbour not in seen:
-						q.append((neighbour, steps+1))
+	for edge, _ in edges:
+		edge_dist[edge] = 0
 
-		edge_dist[k] = b
+	for _, nbrs in edges:
+		q.extend([n for n in nbrs if n not in edge_dist])
+
+	while q:
+		light = q.popleft()
+		edge_dist[light] = min([edge_dist.get(d, 100)+1 for d in grid[light]])
+		q.extend([n for n in grid[light] if n not in edge_dist])
 
 	return max(edge_dist, key=edge_dist.get)  # type: ignore
-
+			
 
 def part2(x):
 	lights = defaultdict(set)
